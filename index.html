@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nali's AI Translator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: { extend: {} }
+        }
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gradient-to-br from-violet-50 via-fuchsia-50 to-rose-100 dark:from-violet-950 dark:via-fuchsia-950 dark:to-rose-950 min-h-screen font-sans flex flex-col items-center justify-center p-4 transition-colors duration-300">
+
+    <div id="sidebar" class="fixed inset-y-0 left-0 w-80 bg-white dark:bg-slate-900 shadow-2xl transform -translate-x-full transition-transform duration-300 z-50 flex flex-col border-r border-violet-200 dark:border-violet-900">
+        <div class="p-5 flex justify-between items-center border-b border-violet-100 dark:border-slate-800 bg-violet-50/50 dark:bg-slate-800/50">
+            <h2 class="font-bold text-lg text-violet-700 dark:text-violet-400"><i class="fa-solid fa-language mr-2"></i>Translation History</h2>
+            <button id="closeSidebarBtn" class="text-slate-500 hover:text-red-500 transition-colors">
+                <i class="fa-solid fa-xmark fa-xl"></i>
+            </button>
+        </div>
+        <div class="flex-1 overflow-y-auto p-4">
+            <ul id="historyList" class="space-y-3 text-sm">
+                </ul>
+        </div>
+    </div>
+
+    <div id="overlay" class="fixed inset-0 bg-black bg-opacity-50 hidden z-40 transition-opacity"></div>
+
+    <div class="w-full max-w-2xl flex justify-between items-center mb-6">
+        <button id="menuBtn" class="p-3 rounded-full bg-white dark:bg-slate-800 shadow-md hover:shadow-lg transition transform hover:scale-110 border border-violet-200 dark:border-slate-700 text-violet-700 dark:text-violet-400">
+            <i class="fa-solid fa-bars text-xl"></i>
+        </button>
+        <button id="themeToggle" class="p-3 rounded-full bg-white dark:bg-slate-800 shadow-md hover:shadow-lg transition transform hover:scale-110 border border-violet-200 dark:border-slate-700">
+            <i id="themeIcon" class="fa-solid fa-moon text-slate-700 dark:text-yellow-400 text-xl"></i>
+        </button>
+    </div>
+
+    <main class="w-full max-w-2xl bg-white dark:bg-slate-800 rounded-3xl shadow-2xl p-6 md:p-8 transform transition-all border border-violet-100 dark:border-slate-700 duration-300">
+        
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-extrabold text-violet-700 dark:text-violet-400 drop-shadow-sm mb-2 transition-colors duration-300">
+                Nali's AI Translator
+            </h1>
+            <p class="text-slate-500 dark:text-slate-400 font-medium transition-colors duration-300">Break down barriers. Translate instantly.</p>
+        </div>
+
+        <div class="mb-4">
+            <label for="targetLanguage" class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-2 uppercase tracking-wider transition-colors duration-300">Target Language:</label>
+            <select id="targetLanguage" class="w-full bg-slate-50 dark:bg-slate-900 border-2 border-violet-100 dark:border-slate-700 text-slate-800 dark:text-slate-100 text-lg rounded-xl focus:ring-4 focus:ring-violet-200 dark:focus:ring-violet-900/50 focus:border-violet-500 block p-3 transition-colors">
+                <option value="Kurdish (Sorani)">Kurdish (Sorani)</option>
+                <option value="Arabic">Arabic</option>
+                <option value="English">English</option>
+                <option value="German">German</option>
+                <option value="Spanish">Spanish</option>
+            </select>
+        </div>
+
+        <div class="mb-6">
+            <label for="textInput" class="block text-sm font-bold text-slate-700 dark:text-slate-300 mb-2 uppercase tracking-wider transition-colors duration-300">Text to translate:</label>
+            <textarea id="textInput" rows="4" class="w-full p-4 bg-slate-50 dark:bg-slate-900 border-2 border-violet-100 dark:border-slate-700 rounded-xl focus:ring-4 focus:ring-violet-200 dark:focus:ring-violet-900/50 focus:border-violet-500 focus:outline-none resize-y transition-all text-lg font-medium text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500" placeholder="Type or paste your text here..."></textarea>
+        </div>
+
+        <div class="flex gap-3 mb-6">
+            <button id="generateBtn" class="flex-1 bg-violet-600 hover:bg-violet-700 dark:bg-violet-600 dark:hover:bg-violet-700 text-white font-bold py-4 px-6 rounded-xl transition duration-300 transform hover:scale-105 hover:shadow-lg flex justify-center items-center gap-2 text-lg">
+                <i class="fa-solid fa-earth-americas"></i> Translate
+            </button>
+            <button id="clearBtn" class="bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-600 dark:text-slate-300 font-bold py-4 px-6 rounded-xl transition duration-300 transform hover:scale-105 border-2 border-slate-200 dark:border-slate-600" title="Clear All">
+                <i class="fa-solid fa-trash-can"></i>
+            </button>
+        </div>
+
+        <div id="loadingState" class="hidden my-8 flex flex-col items-center justify-center">
+            <i class="fa-solid fa-globe text-5xl text-violet-500 animate-spin mb-4"></i>
+            <p class="text-violet-600 dark:text-violet-400 font-bold animate-pulse text-lg transition-colors duration-300">Translating context...</p>
+        </div>
+
+        <div id="errorArea" class="hidden my-6 p-4 bg-red-50 dark:bg-red-900/30 text-red-700 dark:text-red-400 rounded-xl border-2 border-red-200 dark:border-red-800/50 text-center font-bold transition-colors duration-300"></div>
+
+        <div id="resultContainer" class="hidden mt-6 pt-6 border-t border-violet-100 dark:border-slate-700">
+            <div class="flex justify-between items-center mb-3">
+                <h3 class="text-lg font-bold text-violet-800 dark:text-violet-300 uppercase tracking-wider">Translation:</h3>
+                <button id="copyBtn" class="text-sm px-4 py-2 bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 rounded-lg transition flex items-center gap-2 font-medium border border-slate-200 dark:border-slate-600">
+                    <i class="fa-regular fa-copy"></i> Copy
+                </button>
+            </div>
+            <div id="resultArea" class="p-6 bg-violet-50/50 dark:bg-slate-900/50 text-slate-800 dark:text-slate-200 rounded-xl border border-violet-100 dark:border-slate-700 text-lg md:text-xl leading-relaxed shadow-inner font-sans min-h-[100px] whitespace-pre-wrap text-right" dir="auto"></div>
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
